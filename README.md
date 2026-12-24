@@ -93,6 +93,9 @@ This extension is provided as-is for personal use.
 
 ## Version History
 
+- **8.1**
+  - Fixed downloads failing after the media server started checking request headers
+
 - **8.0**
   - Updated for the redesigned Yiddish24 site (new card layouts)
 

@@ -1,8 +1,9 @@
 // background.js - Fallback downloader for files the page itself can't fetch (CORS-blocked hosts)
 
-// The media host rejects requests that don't carry the site as the Referer (the site's own
-// player sends it). Chrome's download manager ignores this rule, so the file is fetched from an
-// offscreen document instead (see offscreen.js) and then saved from a blob URL.
+// The media host only serves requests that look like the site's own player: the site as the
+// Referer, and (since December 2026) the Sec-Fetch headers of an <audio> element.
+// Chrome's download manager ignores this rule, so the file is fetched from an offscreen
+// document instead (see offscreen.js) and then saved from a blob URL.
 chrome.declarativeNetRequest.updateDynamicRules({
   removeRuleIds: [1],
   addRules: [{
@@ -10,9 +11,15 @@ chrome.declarativeNetRequest.updateDynamicRules({
     priority: 1,
     action: {
       type: 'modifyHeaders',
-      requestHeaders: [{ header: 'referer', operation: 'set', value: 'https://www.yiddish24.com/' }]
+      requestHeaders: [
+        { header: 'referer', operation: 'set', value: 'https://www.yiddish24.com/' },
+        { header: 'sec-fetch-site', operation: 'set', value: 'same-site' },
+        { header: 'sec-fetch-mode', operation: 'set', value: 'no-cors' },
+        { header: 'sec-fetch-dest', operation: 'set', value: 'audio' }
+      ]
     },
-    condition: { urlFilter: '||cloudfront.yiddish24.com/' }
+    // fetch() only; the site's player already sends the right headers itself
+    condition: { urlFilter: '||cloudfront.yiddish24.com/', resourceTypes: ['xmlhttprequest'] }
   }]
 });
 
